@@ -1,0 +1,179 @@
+"use strict";
+
+const header = document.querySelector("header");
+const menuToggle = header.querySelector(".toggle");
+const menus = [...header.querySelectorAll(".nav-group button")];
+const expanded = (button) => button.getAttribute("aria-expanded") === "true";
+
+function closeMenus(except) {
+  for (const menu of menus) {
+    if (menu !== except) menu.setAttribute("aria-expanded", "false");
+  }
+}
+
+function closeNavigation() {
+  closeMenus();
+  menuToggle.setAttribute("aria-expanded", "false");
+}
+
+menuToggle.addEventListener("click", () => {
+  closeMenus();
+  menuToggle.setAttribute("aria-expanded", String(!expanded(menuToggle)));
+});
+
+for (const menu of menus) {
+  menu.addEventListener("click", () => {
+    closeMenus(menu);
+    menu.setAttribute("aria-expanded", String(!expanded(menu)));
+  });
+  menu.addEventListener("keydown", (event) => {
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      closeMenus(menu);
+      menu.setAttribute("aria-expanded", "true");
+      menu.nextElementSibling.querySelector("a").focus();
+    }
+  });
+}
+
+document.addEventListener("keydown", (event) => {
+  if (event.key !== "Escape") return;
+  const active = menus.find(expanded);
+  if (active) {
+    closeMenus();
+    active.focus();
+  } else if (expanded(menuToggle)) {
+    closeNavigation();
+    menuToggle.focus();
+  }
+});
+
+document.addEventListener("click", (event) => {
+  if (!header.contains(event.target) || event.target.closest("a")) closeNavigation();
+});
+document.addEventListener("focusin", (event) => {
+  if (!header.contains(event.target)) closeNavigation();
+  else closeMenus(event.target.closest(".nav-group")?.querySelector("button"));
+});
+matchMedia("(max-width: 1100px)").addEventListener("change", closeNavigation);
+
+// Keep the text still while the school photos crossfade.
+const hero = document.querySelector(".hero");
+if (hero) {
+  const slides = [...hero.querySelectorAll(".stage img")];
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  const photoInterval = 6000;
+  let inView = false;
+  let timer;
+  let current = 0;
+
+  function advance() {
+    for (let step = 1; step < slides.length; step++) {
+      const next = (current + step) % slides.length;
+      if (slides[next].naturalWidth) {
+        current = next;
+        break;
+      }
+    }
+    slides.forEach((img, i) => {
+      img.classList.toggle("current", i === current);
+      img.setAttribute("aria-hidden", String(i !== current));
+    });
+  }
+
+  function syncRotation() {
+    clearInterval(timer);
+    if (inView && !document.hidden && !reducedMotion.matches && !hero.matches(":focus-within")) {
+      timer = setInterval(advance, photoInterval);
+    }
+  }
+
+  new IntersectionObserver(([entry]) => {
+    inView = entry.isIntersecting;
+    syncRotation();
+  }).observe(hero);
+  document.addEventListener("visibilitychange", syncRotation);
+  reducedMotion.addEventListener("change", syncRotation);
+  hero.addEventListener("focusin", syncRotation);
+  hero.addEventListener("focusout", syncRotation);
+}
+
+const search = document.querySelector("#faculty");
+if (search) {
+  const rows = [...document.querySelectorAll("#staff tbody tr")];
+  const normalize = (text) => text.toLowerCase().replaceAll(".", "").trim();
+  const index = rows.map((row) => normalize([...row.cells].map((cell) => cell.textContent).join(" ")));
+  function filterStaff() {
+    const words = normalize(search.value).split(/\s+/);
+    let count = 0;
+    rows.forEach((row, i) => {
+      row.hidden = !words.every((word) => index[i].includes(word));
+      if (!row.hidden) count++;
+    });
+    document.querySelector("#matches").textContent = count
+      ? count + " staff member" + (count === 1 ? "" : "s")
+      : "No matches. Try another name or role.";
+    document.querySelector("#staff").hidden = !count;
+  }
+  search.addEventListener("input", filterStaff);
+  filterStaff();
+}
+
+// Hash links also support bookmarks made with the original img1–img9 pages.
+const viewer = document.querySelector("dialog");
+if (viewer) {
+  const photos = [...document.querySelectorAll(".gallery a")];
+  const image = viewer.querySelector("img");
+  const [previous, next] = viewer.querySelectorAll(".viewer-nav button");
+  let current = 0;
+  function showPhoto(index) {
+    current = (index + photos.length) % photos.length;
+    const link = photos[current];
+    image.onload = () => image.classList.toggle("small-photo", image.naturalWidth <= 400);
+    image.src = link.href;
+    image.alt = link.querySelector("img").alt;
+    viewer.querySelector("figcaption").textContent = image.alt;
+    viewer.querySelector(".viewer-nav span").textContent = current + 1 + " / " + photos.length;
+    if (!viewer.open) viewer.showModal();
+    history.replaceState(null, "", "#" + link.id);
+  }
+  function openHash() {
+    const index = photos.findIndex((link) => "#" + link.id === location.hash);
+    if (index >= 0) showPhoto(index);
+    else if (viewer.open) viewer.close();
+  }
+  photos.forEach((link, index) =>
+    link.addEventListener("click", (event) => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      showPhoto(index);
+    }),
+  );
+  viewer.addEventListener("close", () => {
+    history.replaceState(null, "", location.pathname + location.search);
+    photos[current].focus();
+  });
+  viewer.addEventListener("click", (event) => {
+    if (event.target === viewer) viewer.close();
+  });
+  previous.addEventListener("click", () => showPhoto(current - 1));
+  next.addEventListener("click", () => showPhoto(current + 1));
+  viewer.addEventListener("keydown", (event) => {
+    if (event.key === "ArrowLeft") showPhoto(current - 1);
+    if (event.key === "ArrowRight") showPhoto(current + 1);
+  });
+  let origin;
+  image.addEventListener(
+    "touchstart",
+    (event) => {
+      origin = event.touches[0].clientX;
+    },
+    { passive: true },
+  );
+  image.addEventListener("touchend", (event) => {
+    const delta = event.changedTouches[0].clientX - origin;
+    if (Math.abs(delta) > 55) showPhoto(current + (delta < 0 ? 1 : -1));
+  });
+  window.addEventListener("hashchange", openHash);
+  openHash();
+}
