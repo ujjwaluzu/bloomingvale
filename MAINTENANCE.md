@@ -18,7 +18,7 @@ Save files as UTF-8. Update the loose files first. The ZIP is a snapshot, so rec
 - **Photography** — Replace approved JPEGs in `assets/photos/`. Update matching alt text wherever the filename appears. In `gallery.html` keep the links, image paths and IDs together. Keep photos 1–9 in order for the `img1.html` through `img9.html` bookmarks. New photos can follow the existing entries using the next ID. The homepage uses photos 2, 9 and 3 in that order. Check both portrait and wide crops.
 - **Navigation and contact details** — The header and footer are ordinary HTML repeated across the 13 content pages. Search across HTML files for the old value. Keep active-page indicators and the correct phone and email destinations. The transfer certificate link points to the [official lookup](https://bloomingvalepublicschool.edu.in/tc_search.html) and collects no information here.
 - **Hero rotation** — The photos crossfade every six seconds. Change `photoInterval` in `assets/site.js` to adjust the interval in milliseconds. Rotation pauses while a hero link has keyboard focus, the hero is offscreen or the tab is hidden. Visitors who prefer reduced motion see a still photograph.
-- **Design** — Set section spacing with `--section-space` and `--panel-gap` in `assets/site.css`. The floral background is `assets/bloom.svg`. Bootstrap 5.3.8, Lucide icons, Inter and Playfair Display are local. Their licences are in `assets/vendor/` and `assets/fonts/`.
+- **Design** — Set section spacing with `--section-space` and `--panel-gap` in `assets/site.css`. The floral background is `assets/bloom.svg`. Bootstrap 5.3.8, Lucide icons, DM Sans and Source Serif 4 are local. Their licences are in `assets/vendor/` and `assets/fonts/`.
 
 ## Source checks
 
