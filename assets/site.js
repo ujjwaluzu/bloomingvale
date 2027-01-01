@@ -2,6 +2,7 @@
 
 const header = document.querySelector("header");
 const menuToggle = header.querySelector(".toggle");
+const navigation = header.querySelector("#primary");
 const menus = [...header.querySelectorAll(".nav-group button")];
 const expanded = (button) => button.getAttribute("aria-expanded") === "true";
 
@@ -18,13 +19,22 @@ function closeNavigation() {
 
 menuToggle.addEventListener("click", () => {
   closeMenus();
-  menuToggle.setAttribute("aria-expanded", String(!expanded(menuToggle)));
+  const opening = !expanded(menuToggle);
+  menuToggle.setAttribute("aria-expanded", String(opening));
+  if (opening) navigation.scrollTop = 0;
 });
 
 for (const menu of menus) {
   menu.addEventListener("click", () => {
     closeMenus(menu);
     menu.setAttribute("aria-expanded", String(!expanded(menu)));
+    if (expanded(menuToggle) && expanded(menu)) {
+      // Keep the expanded section reachable in short landscape windows.
+      const start = menu.offsetTop + menu.parentElement.offsetTop;
+      if (menu.parentElement.offsetHeight + start > navigation.scrollTop + navigation.clientHeight) {
+        navigation.scrollTop = start;
+      }
+    }
   });
   menu.addEventListener("keydown", (event) => {
     if (event.key === "ArrowDown") {
@@ -49,7 +59,8 @@ document.addEventListener("keydown", (event) => {
 });
 
 document.addEventListener("click", (event) => {
-  if (!header.contains(event.target) || event.target.closest("a")) closeNavigation();
+  if (!navigation.contains(event.target) && !menuToggle.contains(event.target)) closeNavigation();
+  else if (event.target.closest("a")) closeNavigation();
 });
 document.addEventListener("focusin", (event) => {
   if (!header.contains(event.target)) closeNavigation();
@@ -163,16 +174,28 @@ if (viewer) {
     if (event.key === "ArrowRight") showPhoto(current + 1);
   });
   let origin;
-  image.addEventListener(
+  viewer.addEventListener(
     "touchstart",
     (event) => {
-      origin = event.touches[0].clientX;
+      origin = event.touches.length === 1 ? event.touches[0] : null;
     },
     { passive: true },
   );
-  image.addEventListener("touchend", (event) => {
-    const delta = event.changedTouches[0].clientX - origin;
-    if (Math.abs(delta) > 55) showPhoto(current + (delta < 0 ? 1 : -1));
+  viewer.addEventListener("touchend", (event) => {
+    if (!origin || event.touches.length || window.visualViewport?.scale > 1) return;
+    const end = event.changedTouches[0];
+    const delta = end.clientX - origin.clientX;
+    const vertical = end.clientY - origin.clientY;
+    const button = event.target.closest("button");
+    // Some touch browsers suppress the next click after a swipe or rotation.
+    if (button && event.cancelable && Math.hypot(delta, vertical) < 10) {
+      event.preventDefault();
+      button.click();
+    } else if (Math.abs(delta) > 45 && Math.abs(delta) > Math.abs(vertical)) {
+      if (event.cancelable) event.preventDefault();
+      showPhoto(current + (delta < 0 ? 1 : -1));
+    }
+    origin = null;
   });
   window.addEventListener("hashchange", openHash);
   openHash();
