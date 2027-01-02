@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 184" fill="none"
+     stroke="#966921" stroke-linecap="round" stroke-linejoin="round">
+  <!-- The binding and cloth covers -->
+  <path stroke-width="2.4" d="M18 92 58 29l119 51 123-52 43 65-6 7-137 38q-17 15-38 0L23 100Z"/>
+  <path d="m20 94 143 39q17 13 36 0l142-39M24 99l138 37q18 14 38 0l137-37"/>
+  <path d="M164 133q2-12 16-12t17 12m-30 1q1-9 13-9t14 9"/>
+  <!-- Pages fan out on either side of the spine. -->
+  <defs>
+    <g id="pages" fill="#faf7ee">
+      <path stroke-width="1.6" d="m26 91 31-63 109 20 14 68v8q-11-1-17 7Z"/>
+      <path d="M29 89q67 12 135 39 5-7 16-7M32 85q87 18 132 40 5-6 16-6M36 81q77 13 128 41 5-5 16-5"/>
+      <path stroke-width="1.5" d="m34 78 28-53q76-4 118 24v66l-15 5Q116 89 34 78Z"/>
+      <path d="M39 74q74 6 127 43l14-5M43 70q75 6 125 45l12-5M48 66q69 3 123 47l9-4"/>
+    </g>
+  </defs>
+  <use href="#pages"/>
+  <use href="#pages" transform="translate(360 0) scale(-1 1)"/>
+  <!-- Exposed leaves and the fold -->
+  <g fill="#faf7ee" stroke-width="1.7">
+    <path d="M180 115Q131 67 45 63l28-47q69-3 107 31Z"/>
+    <path d="M180 115q49-48 135-52l-28-47q-69-3-107 31Z"/>
+    <path d="M180 115q39-48 122-58l-26-46q-62 6-96 36Z"/>
+  </g>
+  <g stroke-width="1.15">
+    <path d="M180 115Q141 68 57 57l26-44q59 4 97 34M180 115q34-47 108-62l-23-40q-50 4-85 34"/>
+    <path d="M174 44q5 17 3 54M184 46q-3 21-1 56M186 58l-1 34m-12-21 2 23"/>
+    <path d="M80 49q52 9 79 33M83 44q49 9 76 31M88 39q42 7 71 29M90 34q43 8 69 27M94 29q27 4 46 16"/>
+    <path d="M202 82q22-24 62-33m-62 26q22-21 60-31m-59 24q22-19 56-29m-56 22q22-18 53-26m-54 20q11-10 32-18"/>
+  </g>
+  <!-- Ribbon bookmark -->
+  <path fill="#faf7ee" stroke-width="1.5" d="M148 120q-5 22-46 35l13 1-1 8q32-12 42-42Z"/>
+  <path d="M151 122q-6 20-35 31m37-30q-9 21-31 32"/>
+</svg>
