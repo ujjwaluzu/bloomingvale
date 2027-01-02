@@ -68,24 +68,20 @@ document.addEventListener("focusin", (event) => {
 });
 matchMedia("(max-width: 1100px)").addEventListener("change", closeNavigation);
 
-// Keep the introduction still. Pause while a reader is using the controls.
+// Rotate only while the introduction is in view and its link is unfocused.
 const hero = document.querySelector(".hero");
 if (hero) {
   const slides = [...hero.querySelectorAll(".stage img")];
   const caption = hero.querySelector(".caption");
-  const controls = hero.querySelector(".slide-tools");
-  const rotation = controls.querySelector(".rotation");
-  const count = controls.querySelector(".count");
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
   const photoInterval = 6000;
   let inView = false;
-  let paused = false;
   let timer;
   let current = 0;
 
-  function advance(direction) {
+  function advance() {
     for (let step = 1; step < slides.length; step++) {
-      const next = (current + direction * step + slides.length) % slides.length;
+      const next = (current + step) % slides.length;
       if (slides[next].naturalWidth) {
         current = next;
         break;
@@ -96,28 +92,14 @@ if (hero) {
       img.setAttribute("aria-hidden", String(i !== current));
     });
     caption.textContent = slides[current].dataset.caption;
-    const number = (n) => String(n).padStart(2, "0");
-    count.textContent = number(current + 1) + " / " + number(slides.length);
   }
 
   function syncRotation() {
     clearInterval(timer);
-    rotation.hidden = reducedMotion.matches;
-    const focused = hero.matches(":focus-within") && document.activeElement !== rotation;
-    if (inView && !paused && !document.hidden && !reducedMotion.matches && !focused) {
-      timer = setInterval(() => advance(1), photoInterval);
+    if (inView && !document.hidden && !reducedMotion.matches && !hero.matches(":focus-within")) {
+      timer = setInterval(advance, photoInterval);
     }
   }
-
-  controls.hidden = false;
-  rotation.addEventListener("click", () => {
-    paused = !paused;
-    rotation.setAttribute("aria-label", paused ? "Play slideshow" : "Pause slideshow");
-    rotation.classList.toggle("paused", paused);
-    syncRotation();
-  });
-  controls.querySelector(".previous").addEventListener("click", () => advance(-1));
-  controls.querySelector(".next").addEventListener("click", () => advance(1));
 
   new IntersectionObserver(([entry]) => {
     inView = entry.isIntersecting;
@@ -128,7 +110,6 @@ if (hero) {
   hero.addEventListener("focusin", syncRotation);
   hero.addEventListener("focusout", syncRotation);
 }
-
 
 const search = document.querySelector("#faculty");
 if (search) {

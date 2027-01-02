@@ -40,7 +40,4 @@
 <symbol viewBox="0 0 24 24" id="x">  <path d="M18 6 6 18" />
   <path d="m6 6 12 12" />
 </symbol>
-<symbol viewBox="0 0 24 24" id="arrow-left"><path d="M20 12H4m7-7-7 7 7 7"/></symbol>
-<symbol viewBox="0 0 24 24" id="pause"><path d="M8 5v14m8-14v14" stroke-width="3"/></symbol>
-<symbol viewBox="0 0 24 24" id="play"><path d="M6 4l13 8-13 8z" fill="currentColor"/></symbol>
 </svg>
